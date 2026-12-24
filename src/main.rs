@@ -1,3 +1,3 @@
-//! 재귀적 자기개선 에이전트. 아직 기능이 없다.
+//! Recursive self-improvement agent. It has no features yet.
 
 fn main() {}

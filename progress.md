@@ -1,26 +1,28 @@
-# 진행 기록
+# Progress
 
-## 현재 상태 (Current State)
+## Current State
 
 - **Last Updated:** 2026-12-24
-- **진행 중인 기능:** `feat-003` 컨벤셔널 커밋 강제
-- **다음 할 일 (Next):** `enforce-conventional-commits`의 작업 3.2부터 이어 간다. 푸시와 PR, `main` 규칙 세트가 남았다.
+- **Feature in progress:** none. `feat-003` is `blocked`.
+- **Next:** Once the user enables the `main` ruleset, resume `feat-003` at task 3.2 of `enforce-conventional-commits`.
 
-## 막힌 점과 위험 (Blockers / Risks)
+## Blockers / Risks
 
-- 에이전트 구조와 사용할 모델이 정해지지 않았다.
+- `feat-003` is `blocked` until the user enables the `main` ruleset on GitHub.
+- The agent structure and the model to use have not been decided.
 
-## 결정 (Decisions)
+## Decisions
 
-- 구현 언어는 Rust다. npm과 Python은 쓰지 않고, OpenSpec은 Node.js가 필요 없는 독립 실행 파일을 쓴다.
-- 자기개선은 최종 목적이다. 기본 기능부터 차근차근 만들고, 기능은 사용자가 하나씩 추가한다.
-- 기능 하나는 OpenSpec 변경 하나에 대응한다. 세부 작업은 OpenSpec의 `tasks.md`에만 적고 `feature_list.json`에 다시 적지 않는다.
+- The implementation language is Rust. npm and Python are not used, and OpenSpec runs as a standalone executable that does not need Node.js.
+- Self-improvement is the final goal. Basic features are built step by step, and the user adds features one at a time.
+- One feature maps to one OpenSpec change. Detailed tasks are written only in OpenSpec's `tasks.md` and are not repeated in `feature_list.json`.
 
-## 세션 기록
+## Session Log
 
 ### 2026-12-24
 
-- OpenSpec 환경을 만들고 `harness-creator` 스킬로 하네스를 추가했다.
-- 임시로 잡았던 Python과 npm 구성을 Rust로 바꿨다.
-- CI를 `feat-002`로 등록하고 OpenSpec 변경 `add-ci`를 제안했다. 승인을 받아 구현했고, PR 1에서 CI가 통과한 것을 확인한 뒤 변경을 보관했다.
-- 컨벤셔널 커밋 강제를 `feat-003`으로 등록하고 OpenSpec 변경 `enforce-conventional-commits`를 제안했다. 승인을 받아 커밋 검사, 스킬, 문서를 구현했다.
+- Set up the OpenSpec environment and added the harness with the `harness-creator` skill.
+- Replaced the provisional Python and npm setup with Rust.
+- Registered CI as `feat-002` and proposed the OpenSpec change `add-ci`. Implemented it after approval, confirmed that CI passed on PR 1, and archived the change.
+- Registered Conventional Commits enforcement as `feat-003` and proposed the OpenSpec change `enforce-conventional-commits`. After approval, implemented the commit check, the skill, and the documentation.
+- Registered the translation of the remaining Korean content as `feat-004` and proposed the OpenSpec change `translate-repository-to-english`. After approval, marked `feat-003` as `blocked`, translated the content, and archived the change.

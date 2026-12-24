@@ -1,5 +1,5 @@
 #!/bin/bash
-# 전체 검사: 스펙, 형식, 린트, 빌드, 테스트. 하네스 상태 검사는 tests/harness.rs에 있다.
+# Full check: specs, format, lint, build, and tests. The harness state check is in tests/harness.rs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

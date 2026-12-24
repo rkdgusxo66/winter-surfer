@@ -2,71 +2,71 @@
 
 ## Purpose
 
-커밋 기록만 보고 변경의 종류와 영향을 알 수 있도록, 새로 들어오는 커밋 메시지와 PR 제목이 Conventional Commits 형식을 따르게 한다.
+Make new commit messages and PR titles follow the Conventional Commits format, so that the type and impact of a change are clear from the commit history alone.
 
 ## ADDED Requirements
 
-### Requirement: 커밋 메시지 형식을 검사한다
-검사 SHALL 메시지의 첫 줄이 `<타입>: <설명>` 또는 `<타입>(<스코프>): <설명>` 형식일 때만 통과시킨다. 콜론 앞의 `!`는 호환성을 깨는 변경 표시로 MUST 허용한다. 설명의 언어는 제한하지 않는다.
+### Requirement: Check the commit message format
+The check SHALL pass only when the first line of the message has the format `<type>: <description>` or `<type>(<scope>): <description>`. A `!` before the colon marks a breaking change and MUST be allowed. The language of the description is not restricted.
 
-#### Scenario: 올바른 형식
-- **WHEN** 메시지가 `feat: 터미널 채팅 추가`, `fix(ci): 버전 비교 수정`, `feat!: 설정 형식 변경` 중 하나다
-- **THEN** 검사가 통과한다
+#### Scenario: Valid format
+- **WHEN** the message is one of `feat: add terminal chat`, `fix(ci): correct version check`, or `feat!: change config format`
+- **THEN** the check passes
 
-#### Scenario: 타입이 없음
-- **WHEN** 메시지가 `CI 추가`다
-- **THEN** 검사가 실패한다
+#### Scenario: Missing type
+- **WHEN** the message is `Add CI`
+- **THEN** the check fails
 
-#### Scenario: 콜론 뒤에 공백이 없음
-- **WHEN** 메시지가 `feat:채팅 추가`다
-- **THEN** 검사가 실패한다
+#### Scenario: No space after the colon
+- **WHEN** the message is `feat:add chat`
+- **THEN** the check fails
 
-### Requirement: 정해진 타입만 허용한다
-검사 SHALL `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert` 타입만 허용한다.
+### Requirement: Allow only the listed types
+The check SHALL allow only the types `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, and `revert`.
 
-#### Scenario: 허용된 타입
-- **WHEN** 메시지가 위 11개 타입 중 하나로 시작하는 올바른 형식이다
-- **THEN** 검사가 통과한다
+#### Scenario: Allowed type
+- **WHEN** the message has a valid format and starts with one of the 11 types above
+- **THEN** the check passes
 
-#### Scenario: 목록에 없는 타입
-- **WHEN** 메시지가 `feature: 채팅 추가`다
-- **THEN** 검사가 실패한다
+#### Scenario: Type not in the list
+- **WHEN** the message is `feature: add chat`
+- **THEN** the check fails
 
-### Requirement: PR의 모든 커밋을 검사한다
-CI SHALL PR을 만들거나 갱신할 때 그 PR이 `main`에 추가하는 모든 커밋의 메시지를 검사한다. 이미 `main`에 있는 커밋은 MUST NOT 검사한다.
+### Requirement: Check every commit in a PR
+When a PR is created or updated, CI SHALL check the message of every commit that the PR adds to `main`. Commits already in `main` MUST NOT be checked.
 
-#### Scenario: 중간 커밋이 잘못됨
-- **WHEN** 커밋 세 개 중 두 번째만 형식에 맞지 않는다
-- **THEN** 검사가 실패한다
-- **AND** 잘못된 커밋과 이유가 출력된다
+#### Scenario: A middle commit is invalid
+- **WHEN** only the second of three commits does not follow the format
+- **THEN** the check fails
+- **AND** the invalid commit and the reason are printed
 
-#### Scenario: 예전 커밋은 제외
-- **WHEN** `main`에 형식에 맞지 않는 커밋이 있고 PR의 커밋은 모두 형식에 맞다
-- **THEN** 커밋 검사가 통과한다
+#### Scenario: Old commits are excluded
+- **WHEN** `main` has commits that do not follow the format and every commit in the PR follows it
+- **THEN** the commit check passes
 
-#### Scenario: 병합 커밋
-- **WHEN** PR 브랜치에 `Merge branch 'main' into x` 커밋이 있다
-- **THEN** 검사가 실패한다
+#### Scenario: Merge commit
+- **WHEN** the PR branch has a `Merge branch 'main' into x` commit
+- **THEN** the check fails
 
-### Requirement: PR 제목을 검사한다
-CI SHALL PR을 만들거나 갱신할 때와 제목을 고칠 때 PR 제목을 커밋 메시지와 같은 형식으로 검사한다. 제목은 명령으로 해석되지 않고 MUST 글자 그대로 다뤄진다.
+### Requirement: Check the PR title
+CI SHALL check the PR title against the same format as commit messages when a PR is created or updated and when its title is edited. The title MUST be treated literally and not interpreted as a command.
 
-#### Scenario: 제목이 잘못됨
-- **WHEN** 모든 커밋은 형식에 맞지만 PR 제목이 `CI 추가`다
-- **THEN** 검사가 실패한다
+#### Scenario: Invalid title
+- **WHEN** every commit follows the format but the PR title is `Add CI`
+- **THEN** the check fails
 
-#### Scenario: 제목을 고침
-- **WHEN** 잘못된 PR 제목을 올바른 형식으로 고친다
-- **THEN** 새 커밋 없이 검사가 다시 실행되어 통과한다
+#### Scenario: Title is corrected
+- **WHEN** an invalid PR title is changed to a valid format
+- **THEN** the check runs again without a new commit and passes
 
-#### Scenario: 제목에 셸 문법이 있음
-- **WHEN** PR 제목이 `feat: $(touch 파일) 추가`다
-- **THEN** 제목 안의 명령이 실행되지 않는다
+#### Scenario: Title contains shell syntax
+- **WHEN** the PR title is `feat: add $(touch file)`
+- **THEN** the command inside the title is not executed
 
-### Requirement: 커밋 규칙을 저장소에 적는다
-저장소 SHALL 커밋 메시지 형식과 허용하는 타입을 `CLAUDE.md`와 두 README에 적고, 커밋을 만드는 스킬을 출처 및 라이선스와 함께 제공한다.
+### Requirement: Document the commit rules in the repository
+The repository SHALL document the commit message format and the allowed types in `CLAUDE.md` and both READMEs, and provide a skill for creating commits together with its source and license.
 
-#### Scenario: 새 세션에서 커밋
-- **WHEN** 새 Claude Code 세션이 저장소를 연다
-- **THEN** `CLAUDE.md`에서 커밋 메시지 형식을 확인할 수 있다
-- **AND** `git-commit` 스킬을 쓸 수 있다
+#### Scenario: Commit in a new session
+- **WHEN** a new Claude Code session opens the repository
+- **THEN** the commit message format can be found in `CLAUDE.md`
+- **AND** the `git-commit` skill can be used

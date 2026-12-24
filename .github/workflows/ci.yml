@@ -10,7 +10,7 @@ permissions:
 
 defaults:
   run:
-    shell: bash # 파이프 중간의 실패도 잡도록 pipefail을 켠다.
+    shell: bash # Turns on pipefail to catch failures inside a pipe.
 
 jobs:
   check:
@@ -19,10 +19,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Rust 준비
+      - name: Set up Rust
         run: rustup toolchain install
 
-      - name: OpenSpec 설치
+      - name: Install OpenSpec
         run: |
           version="$(sed -n 's/^OPENSPEC_REQUIRED="\(.*\)"$/\1/p' init.sh)"
           curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION="v$version" sh
@@ -31,5 +31,5 @@ jobs:
           [ "$installed" = "$version" ]
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: 전체 검사
+      - name: Full check
         run: ./scripts/check.sh

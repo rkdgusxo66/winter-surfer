@@ -30,7 +30,7 @@ curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
 4. `/openspec-apply-change`: 작업 목록대로 구현합니다.
 5. `/openspec-archive-change`: 변경을 보관하고 기준 스펙에 반영한 뒤, 기능을 `done`으로 바꾸고 증거를 남깁니다.
 
-새로 쓰는 문서, 스펙, 코드 주석, 커밋 메시지, PR은 영어로 작성합니다. 먼저 만든 일부 파일은 아직 한국어입니다.
+새로 쓰는 문서, 스펙, 코드 주석, 커밋 메시지, PR은 영어로 작성합니다.
 
 ## 커밋과 PR
 
