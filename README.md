@@ -6,13 +6,19 @@ An agent project whose long-term goal is recursive self-improvement (RSI). It is
 
 ## Setup
 
-You need Node.js 22.20 or later and [uv](https://docs.astral.sh/uv/).
+You need [Rust](https://rustup.rs) and OpenSpec 2.4.2. The standalone OpenSpec build does not need Node.js or npm:
+
+```bash
+curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
+```
+
+Then run:
 
 ```bash
 ./init.sh
 ```
 
-This installs dependencies and runs every check. To run only the checks again, use `npm run check`.
+This confirms that the required tools are installed and runs every check. To run only the checks again, use `./scripts/check.sh`.
 
 ## Workflow
 
@@ -34,14 +40,15 @@ Specs and agent instructions are written in Korean.
 | `feature_list.json` | Feature order, status, linked OpenSpec change, and completion evidence |
 | `progress.md` | Current state, decisions, risks, and session log |
 | `session-handoff.md` | Handoff form for stopping partway through a feature |
-| `init.sh` | Installation and all checks |
-| `scripts/check_harness.py` | Fails when feature status and OpenSpec changes disagree |
+| `init.sh` | Tool check and all checks |
+| `scripts/check.sh` | Spec validation, rustfmt, clippy, and tests |
+| `tests/harness.rs` | Fails when feature status and OpenSpec changes disagree |
 | `openspec/specs/` | Main specs for the current system |
 | `openspec/changes/` | Active and archived changes |
 | `openspec/config.yaml` | Spec language, writing rules, and harness update guidance |
 | `.claude/skills/` | OpenSpec skills (symlinks to `.agents/skills/`) and `harness-creator` |
-| `src/rsi_agent/`, `tests/` | Python package and tests |
+| `src/`, `tests/` | Rust program and tests |
 
-`harness-creator` comes from [walkinglabs/learn-harness-engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT). Its source commit is recorded in `skills-lock.json`. Run `npm run harness:audit` to audit the harness setup.
+`harness-creator` comes from [walkinglabs/learn-harness-engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT). Its source commit is recorded in `skills-lock.json`. Its scripts need Node.js, but nothing in the workflow above depends on them.
 
-To upgrade OpenSpec, change its version in `package.json`, then run `npm install && npx openspec update`.
+To upgrade OpenSpec, run `openspec install` and `openspec update`, then change the version in `init.sh` and both READMEs.

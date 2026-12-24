@@ -6,13 +6,19 @@
 
 ## 준비
 
-Node.js 22.20 이상과 [uv](https://docs.astral.sh/uv/)가 필요합니다.
+[Rust](https://rustup.rs)와 OpenSpec 2.4.2가 필요합니다. OpenSpec 독립 실행 파일에는 Node.js나 npm이 필요 없습니다.
+
+```bash
+curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
+```
+
+그다음 실행합니다.
 
 ```bash
 ./init.sh
 ```
 
-설치부터 전체 검사까지 한 번에 실행합니다. 검사만 다시 하려면 `npm run check`를 씁니다.
+필요한 도구가 있는지 확인하고 전체 검사를 실행합니다. 검사만 다시 하려면 `./scripts/check.sh`를 씁니다.
 
 ## 개발 흐름
 
@@ -34,14 +40,15 @@ Node.js 22.20 이상과 [uv](https://docs.astral.sh/uv/)가 필요합니다.
 | `feature_list.json` | 기능 순서, 상태, 연결된 OpenSpec 변경, 완료 증거 |
 | `progress.md` | 현재 상태, 결정, 위험, 세션 기록 |
 | `session-handoff.md` | 기능 도중에 멈출 때 쓰는 인계 양식 |
-| `init.sh` | 설치와 전체 검사 |
-| `scripts/check_harness.py` | 기능 상태와 OpenSpec 변경이 어긋나면 실패시키는 검사 |
+| `init.sh` | 도구 확인과 전체 검사 |
+| `scripts/check.sh` | 스펙 검증, rustfmt, clippy, 테스트 |
+| `tests/harness.rs` | 기능 상태와 OpenSpec 변경이 어긋나면 실패시키는 검사 |
 | `openspec/specs/` | 현재 시스템의 기준 스펙 |
 | `openspec/changes/` | 진행 중인 변경과 보관된 변경 |
 | `openspec/config.yaml` | 스펙 작성 언어와 규칙, 하네스 갱신 지침 |
 | `.claude/skills/` | OpenSpec 스킬(`.agents/skills/`의 심볼릭 링크)과 `harness-creator` |
-| `src/rsi_agent/`, `tests/` | Python 패키지와 테스트 |
+| `src/`, `tests/` | Rust 프로그램과 테스트 |
 
-`harness-creator`는 [walkinglabs/learn-harness-engineering](https://github.com/walkinglabs/learn-harness-engineering)(MIT)에서 가져왔고 출처 커밋은 `skills-lock.json`에 있습니다. `npm run harness:audit`로 하네스 구성을 점검합니다.
+`harness-creator`는 [walkinglabs/learn-harness-engineering](https://github.com/walkinglabs/learn-harness-engineering)(MIT)에서 가져왔고 출처 커밋은 `skills-lock.json`에 있습니다. 스킬의 스크립트에는 Node.js가 필요하지만, 위 개발 흐름은 그 스크립트를 쓰지 않습니다.
 
-OpenSpec을 올릴 때는 `package.json`의 버전을 바꾸고 `npm install && npx openspec update`를 실행합니다.
+OpenSpec을 올릴 때는 `openspec install`과 `openspec update`를 실행한 뒤 `init.sh`와 두 README의 버전을 바꿉니다.

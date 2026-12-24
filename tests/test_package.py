@@ -1,5 +1,0 @@
-import importlib
-
-
-def test_package_is_importable() -> None:
-    assert importlib.import_module("rsi_agent").__name__ == "rsi_agent"

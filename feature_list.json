@@ -3,11 +3,11 @@
     {
       "id": "feat-001",
       "name": "SDD와 하네스 환경",
-      "description": "깨끗한 체크아웃에서 설치, 스펙 검증, 하네스 검사, 테스트를 실행할 수 있다",
+      "description": "깨끗한 체크아웃에서 스펙 검증, 형식 검사, 린트, 테스트(하네스 검사 포함)를 실행할 수 있다",
       "dependencies": [],
       "status": "done",
       "change": null,
-      "evidence": "2026-12-24 깨끗한 체크아웃에서 ./init.sh 통과 (pytest 13개, ruff, pyright, 스펙과 하네스 검사)"
+      "evidence": "2026-12-24 깨끗한 체크아웃에서 ./init.sh 통과 (openspec validate, cargo fmt, cargo clippy, cargo test 3개)"
     }
   ]
 }

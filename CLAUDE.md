@@ -1,15 +1,15 @@
 # rsi-agent
 
-재귀적 자기개선(RSI) 에이전트. OpenSpec이 **무엇을 어떻게 만들지**를, 하네스가 **어떤 순서로 만들고 언제 끝난 것으로 볼지**를 관리한다.
+재귀적 자기개선(RSI) 에이전트. Rust로 만든다. OpenSpec이 **무엇을 어떻게 만들지**를, 하네스가 **어떤 순서로 만들고 언제 끝난 것으로 볼지**를 관리한다.
 
 ## 시작 절차 (Startup Workflow)
 
 코드를 쓰기 전에 순서대로 한다.
 
-1. `./init.sh`로 설치와 전체 검사를 실행한다. 실패하면 새 작업보다 먼저 고친다.
+1. `./init.sh`로 도구 확인과 전체 검사를 실행한다. 실패하면 새 작업보다 먼저 고친다.
 2. `feature_list.json`에서 기능 목록과 상태를 확인한다.
 3. `progress.md`를 읽고, `session-handoff.md`에 내용이 있으면 이어서 읽는다.
-4. `git log --oneline -5`와 `npx openspec list`로 최근 작업과 진행 중인 변경을 확인한다.
+4. `git log --oneline -5`와 `openspec list`로 최근 작업과 진행 중인 변경을 확인한다.
 
 ## 작업 규칙 (Working Rules)
 
@@ -19,7 +19,6 @@
 - **기능은 사용자가 정한다**: 요청받지 않은 기능을 `feature_list.json`에 추가하지 않는다. 자기개선은 최종 목적이며 기본 기능부터 하나씩 만든다.
 - **추측하지 않기**: 정해지지 않은 요구사항은 사용자에게 묻는다.
 - `README.md`(영어)와 `README.ko.md`(한국어)는 함께 고쳐 내용을 맞춘다.
-- OpenSpec 스킬 문서의 `openspec ...`은 이 저장소에 고정된 버전인 `npx openspec ...`으로 실행한다.
 
 ## 기능 하나의 흐름
 
@@ -36,19 +35,18 @@
 아래를 모두 만족할 때만 `done`으로 바꾼다.
 
 - [ ] 스펙의 모든 Scenario를 확인하는 테스트가 있다.
-- [ ] `npm run check`가 통과했다.
+- [ ] `./scripts/check.sh`가 통과했다.
 - [ ] OpenSpec 변경을 보관했다.
 - [ ] 실행한 명령과 결과를 `evidence`에 적었다.
 
 ## 검증 명령 (Verification Commands)
 
-- `./init.sh`: 설치부터 전체 검사까지
-- `npm run check`: 스펙 검증, 하네스 상태 검사, ruff, pyright, pytest
-- `npm run harness:audit`: 하네스 구성 점수
+- `./init.sh`: 필요한 도구 확인과 전체 검사
+- `./scripts/check.sh`: 스펙 검증, rustfmt, clippy, 테스트(하네스 상태 검사 포함)
 
 ## 세션 종료 (End of Session)
 
-1. `npm run check`를 통과시킨다. 통과하지 못하면 그 사실을 `progress.md`에 적는다.
+1. `./scripts/check.sh`를 통과시킨다. 통과하지 못하면 그 사실을 `progress.md`에 적는다.
 2. `feature_list.json`과 `progress.md`를 갱신한다.
 3. 기능을 끝내지 못했으면 `session-handoff.md`를 채운다. 끝냈으면 빈 양식으로 되돌린다.
 4. 다음 세션이 `./init.sh`로 바로 시작할 수 있는 깨끗한 상태(clean state)로 커밋한다.

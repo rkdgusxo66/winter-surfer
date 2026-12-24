@@ -1,0 +1,11 @@
+[package]
+name = "rsi-agent"
+version = "0.1.0"
+edition = "2024"
+description = "재귀적 자기개선 에이전트"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"

@@ -3,9 +3,8 @@
   "permissions": {
     "allow": [
       "Bash(./init.sh)",
-      "Bash(npm run check)",
-      "Bash(npm run harness:audit)",
-      "Bash(npx openspec:*)"
+      "Bash(./scripts/check.sh)",
+      "Bash(openspec:*)"
     ]
   }
 }
