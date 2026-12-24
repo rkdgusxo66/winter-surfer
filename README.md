@@ -30,7 +30,7 @@ Each feature maps to one OpenSpec change. In Claude Code:
 4. Run `/openspec-apply-change` to implement the task list.
 5. Run `/openspec-archive-change` to archive the change and update the main specs. Then mark the feature `done` and record the evidence.
 
-Specs and agent instructions are written in Korean.
+New documents, specs, code comments, commit messages, and pull requests are written in English. Some earlier files are still in Korean.
 
 ## Commits and pull requests
 
@@ -39,11 +39,11 @@ Nobody can push directly to `main`. Open a pull request, let CI pass, then squas
 CI checks that every commit message in the pull request, and the pull request title, follows [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 
 ```text
-feat: 터미널 채팅 추가
-fix(ci): 버전 비교 수정
+feat: add terminal chat
+fix(ci): correct version check
 ```
 
-The allowed types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Descriptions can be in Korean. Merge commits fail the check, so update a branch by rebasing it. In Claude Code, the `git-commit` skill can create the commits.
+The allowed types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Merge commits fail the check, so update a branch by rebasing it. In Claude Code, the `git-commit` skill can create the commits.
 
 ## Structure
 

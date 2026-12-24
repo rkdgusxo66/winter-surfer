@@ -30,7 +30,7 @@ curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
 4. `/openspec-apply-change`: 작업 목록대로 구현합니다.
 5. `/openspec-archive-change`: 변경을 보관하고 기준 스펙에 반영한 뒤, 기능을 `done`으로 바꾸고 증거를 남깁니다.
 
-스펙과 에이전트 지침은 한국어로 작성합니다.
+새로 쓰는 문서, 스펙, 코드 주석, 커밋 메시지, PR은 영어로 작성합니다. 먼저 만든 일부 파일은 아직 한국어입니다.
 
 ## 커밋과 PR
 
@@ -39,8 +39,8 @@ curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
 CI는 PR의 모든 커밋 메시지와 PR 제목이 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) 형식인지 검사합니다.
 
 ```text
-feat: 터미널 채팅 추가
-fix(ci): 버전 비교 수정
+feat: add terminal chat
+fix(ci): correct version check
 ```
 
 타입은 `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`만 쓸 수 있습니다. 병합 커밋은 검사에서 실패하므로 브랜치는 리베이스로 갱신합니다. Claude Code에서는 `git-commit` 스킬로 커밋을 만들 수 있습니다.

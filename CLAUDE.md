@@ -18,12 +18,13 @@
 - **범위 지키기 (Stay in scope)**: 현재 기능의 OpenSpec 변경에 없는 일은 하지 않는다. 필요해 보이면 사용자에게 알린다.
 - **기능은 사용자가 정한다**: 요청받지 않은 기능을 `feature_list.json`에 추가하지 않는다. 자기개선은 최종 목적이며 기본 기능부터 하나씩 만든다.
 - **추측하지 않기**: 정해지지 않은 요구사항은 사용자에게 묻는다.
+- **작성 언어는 영어 (Write in English)**: 저장소에 새로 쓰는 문서, 스펙, 코드 주석, 커밋 메시지, PR은 영어로 쓴다. `README.ko.md`만 한국어로 쓴다. 사용자와의 대화 언어에는 적용하지 않는다.
 - `README.md`(영어)와 `README.ko.md`(한국어)는 함께 고쳐 내용을 맞춘다.
 
 ## 커밋과 PR
 
-- 커밋 메시지와 PR 제목은 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) 형식으로 쓴다: `feat: 설명`, `fix(ci): 설명`. 호환성을 깨면 콜론 앞에 `!`를 붙인다.
-- 타입은 `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`만 쓴다. 설명은 한국어로 써도 된다.
+- 커밋 메시지와 PR 제목은 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) 형식으로 쓴다: `feat: add terminal chat`, `fix(ci): correct version check`. 호환성을 깨면 콜론 앞에 `!`를 붙인다.
+- 타입은 `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`만 쓴다.
 - 이 규칙이 생기기 전의 커밋 메시지는 따라 하지 않는다.
 - `main`에는 직접 푸시할 수 없다. 작업 브랜치에서 PR을 열고, 검사를 통과하면 스쿼시나 리베이스로 병합한다.
 - PR 브랜치에 `main`을 병합하지 않고 리베이스한다. 병합 커밋은 검사에서 실패한다.
