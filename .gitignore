@@ -9,3 +9,5 @@ dist/
 .env.*
 !.env.example
 .claude/settings.local.json
+logs/
+*.log
