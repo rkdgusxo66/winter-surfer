@@ -10,6 +10,7 @@ echo "=== 커밋 메시지 ==="
 cog check "$BASE_SHA..$HEAD_SHA" || status=1
 
 echo "=== PR 제목 ==="
-printf '%s\n' "$PR_TITLE" | cog verify --file - || status=1
+# Inside a repository, cog verify needs a Git user name, which CI does not have. Run it outside.
+printf '%s\n' "$PR_TITLE" | (cd / && cog verify --file -) || status=1
 
 exit "$status"
