@@ -1,6 +1,6 @@
-//! 커밋 메시지 검사와 커밋 규칙 문서를 확인한다.
+//! Checks the commit message check and the documentation of the commit rules.
 //!
-//! 실제 `cog`가 필요한 테스트는 `#[ignore]`로 표시하고 CI의 `commits` 작업에서 실행한다.
+//! Tests that need the real `cog` are marked `#[ignore]` and run in the `commits` CI job.
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -13,7 +13,7 @@ const TYPES: [&str; 11] = [
     "feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert",
 ];
 
-/// 받은 인자와 표준 입력을 출력하고, 첫 인자가 `FAIL`과 같으면 실패하는 가짜 `cog`.
+/// A fake `cog` that prints its arguments and standard input, and fails if the first argument equals `FAIL`.
 const STUB: &str = r#"#!/bin/bash
 echo "cog $*"
 [ "$1" != verify ] || cat
@@ -22,10 +22,10 @@ echo "cog $*"
 
 fn read(path: &str) -> String {
     fs::read_to_string(Path::new(ROOT).join(path))
-        .unwrap_or_else(|error| panic!("{path}을 읽을 수 있어야 한다: {error}"))
+        .unwrap_or_else(|error| panic!("{path} should be readable: {error}"))
 }
 
-/// 비어 있는 임시 디렉터리를 만든다.
+/// Creates an empty temporary directory.
 fn temp_dir(name: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
     let _ = fs::remove_dir_all(&dir);
@@ -33,7 +33,7 @@ fn temp_dir(name: &str) -> PathBuf {
     dir
 }
 
-/// 가짜 `cog`를 `PATH` 앞에 두고 검사 스크립트를 실행한다.
+/// Runs the check script with the fake `cog` first in `PATH`.
 fn run_stubbed(dir: &Path, fail: &str, title: &str) -> (bool, String) {
     let stub = dir.join("cog");
     fs::write(&stub, STUB).unwrap();
@@ -47,7 +47,7 @@ fn run_stubbed(dir: &Path, fail: &str, title: &str) -> (bool, String) {
         .env("HEAD_SHA", "head")
         .env("PR_TITLE", title)
         .output()
-        .expect("check-commits.sh를 실행할 수 있어야 한다");
+        .expect("check-commits.sh should be executable");
     (
         output.status.success(),
         String::from_utf8(output.stdout).unwrap(),
@@ -58,12 +58,12 @@ fn run_stubbed(dir: &Path, fail: &str, title: &str) -> (bool, String) {
 fn script_checks_commits_and_title() {
     let dir = temp_dir("commits-stub");
     for (fail, expected) in [("", true), ("check", false), ("verify", false)] {
-        let (passed, output) = run_stubbed(&dir, fail, "feat: 제목");
-        assert_eq!(passed, expected, "실패한 명령: {fail:?}");
-        // 하나가 실패해도 둘 다 실행한다.
+        let (passed, output) = run_stubbed(&dir, fail, "feat: title");
+        assert_eq!(passed, expected, "failed command: {fail:?}");
+        // Both commands run even if one fails.
         assert!(output.contains("cog check base..head\n"), "{output}");
         assert!(
-            output.contains("cog verify --file -\nfeat: 제목\n"),
+            output.contains("cog verify --file -\nfeat: title\n"),
             "{output}"
         );
     }
@@ -72,11 +72,11 @@ fn script_checks_commits_and_title() {
 #[test]
 fn title_is_never_executed() {
     let dir = temp_dir("commits-injection");
-    let title = "feat: $(touch 실행됨) `touch 실행됨`; touch 실행됨";
+    let title = "feat: $(touch executed) `touch executed`; touch executed";
     let (passed, output) = run_stubbed(&dir, "", title);
     assert!(passed);
     assert!(output.contains(title), "{output}");
-    assert!(!dir.join("실행됨").exists());
+    assert!(!dir.join("executed").exists());
 }
 
 #[test]
@@ -84,35 +84,35 @@ fn workflow_matches_spec() {
     let workflow = read(".github/workflows/commits.yml");
     let expected = [
         (
-            "실행 조건",
+            "triggers",
             "\non:\n  pull_request:\n    types: [opened, synchronize, reopened, edited]",
         ),
-        ("읽기 권한", "\npermissions:\n  contents: read\n\n"),
-        ("필수 검사 이름", "\njobs:\n  commits:\n"),
-        ("전체 기록", "fetch-depth: 0"),
-        ("체크섬 확인", "sha256sum --check\n"),
+        ("read permission", "\npermissions:\n  contents: read\n\n"),
+        ("required check name", "\njobs:\n  commits:\n"),
+        ("full history", "fetch-depth: 0"),
+        ("checksum verification", "sha256sum --check\n"),
         (
-            "기준 커밋",
+            "base commit",
             "BASE_SHA: ${{ github.event.pull_request.base.sha }}\n",
         ),
         (
-            "마지막 커밋",
+            "head commit",
             "HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n",
         ),
         (
-            "PR 제목",
+            "PR title",
             "PR_TITLE: ${{ github.event.pull_request.title }}\n",
         ),
-        ("검사 실행", "run: ./scripts/check-commits.sh\n"),
+        ("check run", "run: ./scripts/check-commits.sh\n"),
         (
-            "실제 cog 테스트",
+            "real cog tests",
             "run: cargo test --locked --test commits -- --ignored\n",
         ),
     ];
     for (name, text) in expected {
         assert!(
             workflow.contains(text),
-            "{name}: commits.yml에 {text:?}가 없다"
+            "{name}: {text:?} is missing from commits.yml"
         );
     }
     assert_eq!(workflow.matches("permissions:").count(), 1);
@@ -125,7 +125,10 @@ fn commit_rules_are_documented() {
     for path in ["CLAUDE.md", "README.md", "README.ko.md"] {
         let document = read(path);
         assert!(document.contains("Conventional Commits"), "{path}");
-        assert!(document.contains("fix(ci): "), "{path}: 형식 예시가 없다");
+        assert!(
+            document.contains("fix(ci): "),
+            "{path}: the format example is missing"
+        );
         for kind in TYPES {
             assert!(document.contains(&format!("`{kind}`")), "{path}: {kind}");
         }
@@ -135,16 +138,16 @@ fn commit_rules_are_documented() {
     assert!(read("skills-lock.json").contains("\"github/awesome-copilot\""));
 }
 
-/// 검사할 커밋을 쌓는 임시 Git 저장소.
+/// A temporary Git repository that holds the commits to check.
 struct Repo(PathBuf);
 
 impl Repo {
-    /// 형식에 맞지 않는 예전 커밋 두 개가 있는 저장소를 만든다.
+    /// Creates a repository with two old commits that do not follow the format.
     fn new(name: &str) -> Self {
         let repo = Self(temp_dir(name));
         repo.git(&["init", "--quiet", "--initial-branch=main"]);
-        repo.commit("예전 커밋");
-        repo.commit("예전 커밋 둘");
+        repo.commit("old commit");
+        repo.commit("old commit two");
         repo
     }
 
@@ -155,7 +158,7 @@ impl Repo {
             .args(["-c", "commit.gpgsign=false"])
             .args(args)
             .output()
-            .expect("git을 실행할 수 있어야 한다");
+            .expect("git should be executable");
         assert!(output.status.success(), "git {args:?}: {output:?}");
         String::from_utf8(output.stdout).unwrap().trim().into()
     }
@@ -165,7 +168,7 @@ impl Repo {
         self.git(&["rev-parse", "HEAD"])
     }
 
-    /// 실제 `cog`로 `base` 다음 커밋부터 HEAD까지와 제목을 검사한다.
+    /// Uses the real `cog` to check the title and the commits after `base` up to HEAD.
     fn check(&self, base: &str, title: &str) -> (bool, String) {
         let output = Command::new(Path::new(ROOT).join("scripts/check-commits.sh"))
             .current_dir(&self.0)
@@ -173,7 +176,7 @@ impl Repo {
             .env("HEAD_SHA", self.git(&["rev-parse", "HEAD"]))
             .env("PR_TITLE", title)
             .output()
-            .expect("check-commits.sh를 실행할 수 있어야 한다");
+            .expect("check-commits.sh should be executable");
         let text = [output.stdout, output.stderr].concat();
         (
             output.status.success(),
@@ -183,62 +186,63 @@ impl Repo {
 }
 
 #[test]
-#[ignore = "cog가 필요하다"]
+#[ignore = "requires cog"]
 fn message_format_follows_spec() {
     let repo = Repo::new("commits-format");
     let base = repo.git(&["rev-parse", "HEAD"]);
     let mut cases = vec![
-        ("feat: 터미널 채팅 추가".to_string(), true),
-        ("fix(ci): 버전 비교 수정".into(), true),
-        ("feat!: 설정 형식 변경".into(), true),
-        ("CI 추가".into(), false),
-        ("feat:채팅 추가".into(), false),
-        ("feature: 채팅 추가".into(), false),
+        ("feat: add terminal chat".to_string(), true),
+        ("feat: add café menu".into(), true),
+        ("fix(ci): correct version check".into(), true),
+        ("feat!: change config format".into(), true),
+        ("Add CI".into(), false),
+        ("feat:add chat".into(), false),
+        ("feature: add chat".into(), false),
     ];
-    cases.extend(TYPES.map(|kind| (format!("{kind}: 설명"), true)));
+    cases.extend(TYPES.map(|kind| (format!("{kind}: description"), true)));
 
     for (message, expected) in cases {
-        // 같은 메시지를 PR 제목으로 한 번, 커밋으로 한 번 검사한다.
+        // Check the same message once as the PR title and once as a commit.
         repo.git(&["reset", "--quiet", "--hard", &base]);
-        repo.commit("chore: 올바른 커밋");
+        repo.commit("chore: valid commit");
         let (passed, output) = repo.check(&base, &message);
-        assert_eq!(passed, expected, "제목 {message:?}\n{output}");
+        assert_eq!(passed, expected, "title {message:?}\n{output}");
 
         repo.commit(&message);
-        let (passed, output) = repo.check(&base, "chore: 올바른 제목");
-        assert_eq!(passed, expected, "커밋 {message:?}\n{output}");
+        let (passed, output) = repo.check(&base, "chore: valid title");
+        assert_eq!(passed, expected, "commit {message:?}\n{output}");
     }
 }
 
 #[test]
-#[ignore = "cog가 필요하다"]
+#[ignore = "requires cog"]
 fn every_new_commit_is_checked() {
     let repo = Repo::new("commits-range");
     let base = repo.git(&["rev-parse", "HEAD"]);
-    repo.commit("feat: 하나");
-    let (passed, output) = repo.check(&base, "feat: 제목");
-    assert!(passed, "예전 커밋은 검사하지 않아야 한다\n{output}");
+    repo.commit("feat: one");
+    let (passed, output) = repo.check(&base, "feat: title");
+    assert!(passed, "old commits should not be checked\n{output}");
 
-    let bad = repo.commit("CI 추가");
-    repo.commit("feat: 셋");
-    let (passed, output) = repo.check(&base, "feat: 제목");
+    let bad = repo.commit("Add CI");
+    repo.commit("feat: three");
+    let (passed, output) = repo.check(&base, "feat: title");
     assert!(!passed);
     assert!(output.contains(&bad), "{output}");
     assert!(output.contains("Missing commit type separator"), "{output}");
 }
 
 #[test]
-#[ignore = "cog가 필요하다"]
+#[ignore = "requires cog"]
 fn merge_commit_is_rejected() {
     let repo = Repo::new("commits-merge");
     repo.git(&["checkout", "--quiet", "-b", "x"]);
-    repo.commit("feat: 하나");
+    repo.commit("feat: one");
     repo.git(&["checkout", "--quiet", "main"]);
-    let base = repo.commit("예전 커밋 셋");
+    let base = repo.commit("old commit three");
     repo.git(&["checkout", "--quiet", "x"]);
     repo.git(&["merge", "--quiet", "--no-ff", "--no-edit", "main"]);
-    let (passed, output) = repo.check(&base, "feat: 제목");
+    let (passed, output) = repo.check(&base, "feat: title");
     assert!(!passed);
     assert!(output.contains("Merge branch 'main' into x"), "{output}");
-    assert!(!output.contains("예전 커밋"), "{output}");
+    assert!(!output.contains("old commit"), "{output}");
 }

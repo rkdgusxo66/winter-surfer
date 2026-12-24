@@ -1,6 +1,6 @@
 # rsi-agent
 
-English | [한국어](README.ko.md)
+English | [Korean](README.ko.md)
 
 An agent project whose long-term goal is recursive self-improvement (RSI). It is built up from the basics, one feature at a time. Each feature is agreed as a spec with [OpenSpec](https://github.com/Fission-AI/OpenSpec) before it is implemented. There are no agent features yet.
 
@@ -30,7 +30,7 @@ Each feature maps to one OpenSpec change. In Claude Code:
 4. Run `/openspec-apply-change` to implement the task list.
 5. Run `/openspec-archive-change` to archive the change and update the main specs. Then mark the feature `done` and record the evidence.
 
-New documents, specs, code comments, commit messages, and pull requests are written in English. Some earlier files are still in Korean.
+New documents, specs, code comments, commit messages, and pull requests are written in English.
 
 ## Commits and pull requests
 

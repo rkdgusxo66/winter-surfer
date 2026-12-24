@@ -2,88 +2,88 @@
 
 ## Context
 
-- 기존 CI(`.github/workflows/ci.yml`)는 작업 `check` 하나로 `./scripts/check.sh`를 실행한다. PR 제목을 고칠 때는 실행되지 않는다.
-- 저장소는 공개이고, 규칙 세트는 무료 계정의 공개 저장소에서 쓸 수 있다. 지금은 규칙 세트도 브랜치 보호도 없다.
-- 저장소의 스쿼시 병합 기본값은 커밋이 하나면 그 커밋 제목, 여러 개면 PR 제목이다. 그래서 둘 다 검사해야 한다.
-- 지금까지의 커밋은 Conventional Commits 형식이 아니다.
+- The existing CI (`.github/workflows/ci.yml`) runs `./scripts/check.sh` in a single job, `check`. It does not run when a PR title is edited.
+- The repository is public, and rulesets are available for public repositories on free accounts. There is currently no ruleset or branch protection.
+- By default, a squash merge in this repository uses the commit title if there is one commit and the PR title if there are several. Both therefore need to be checked.
+- The commits so far do not follow the Conventional Commits format.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- 형식 판단은 기존 도구에 맡기고 직접 구현하지 않는다.
-- 로컬 개발에 필요한 도구를 늘리지 않는다.
+- Leave the format check to an existing tool instead of implementing it.
+- Do not add to the tools needed for local development.
 
 **Non-Goals:**
 
-- 제목 길이, 마침표, 대소문자 같은 문체 검사
+- Style checks such as title length, trailing periods, and capitalization
 
 ## Decisions
 
-### 검사 도구는 `cocogitto` 7.0.0을 쓴다
+### Use `cocogitto` 7.0.0 as the checking tool
 
-Rust 도구 두 개를 임시 저장소에서 같은 메시지로 비교했다.
+Two Rust tools were compared with the same messages in a temporary repository.
 
-| 메시지 | `cocogitto` 7.0.0 | `committed` 1.1.12 |
+| Message | `cocogitto` 7.0.0 | `committed` 1.1.12 |
 | --- | --- | --- |
-| `feat: 터미널 채팅 추가` | 통과 | 통과 |
-| `CI 추가`, `feature: 추가` | 실패 | 실패 |
-| `feat:추가` (공백 없음) | 실패 | **통과** |
-| `fix(ci): 설명.` (마침표) | 통과 | 실패 (끌 수 있음) |
-| 제목 바로 다음 줄에 본문 | **통과** | 실패 |
+| `feat: add terminal chat` | Pass | Pass |
+| `Add CI`, `feature: add` | Fail | Fail |
+| `feat:add` (no space) | Fail | **Pass** |
+| `fix(ci): description.` (trailing period) | Pass | Fail (can be turned off) |
+| Body on the line right after the title | **Pass** | Fail |
 
-형식의 핵심인 첫 줄을 더 엄격하게 보고, 필요한 11개 타입이 기본값이라 설정 파일도 필요 없어서 `cocogitto`를 고른다. 두 도구 모두 `Feat:`처럼 대문자로 쓴 타입은 통과시킨다.
+`cocogitto` is chosen because it is stricter about the first line, which is the core of the format, and because the 11 required types are its defaults, so no configuration file is needed. Both tools accept capitalized types such as `Feat:`.
 
-### 도구는 버전과 체크섬을 고정해 받는다
+### Download the tool with a pinned version and checksum
 
-GitHub 릴리스의 `x86_64-unknown-linux-musl` 실행 파일을 받아 SHA-256을 확인한다. 공식 `cocogitto-action`은 전체 기록이나 마지막 태그 이후만 검사해서 PR 범위에 맞지 않는다. `cargo install`은 매번 컴파일해야 해서 느리다.
+Download the `x86_64-unknown-linux-musl` executable from GitHub Releases and verify its SHA-256. The official `cocogitto-action` checks only the full history or the commits since the last tag, which does not fit the range of a PR. `cargo install` is slow because it compiles every time.
 
-### 별도 워크플로 `commits.yml`로 둔다
+### Use a separate workflow, `commits.yml`
 
-`pull_request`의 `opened`, `synchronize`, `reopened`, `edited`에서 작업 `commits`를 실행한다. `ci.yml`에 넣으면 제목이나 본문을 고칠 때마다 전체 검사까지 다시 돈다. 권한은 `contents: read`만 준다.
+Run the job `commits` on the `pull_request` events `opened`, `synchronize`, `reopened`, and `edited`. Putting it in `ci.yml` would rerun the full check every time the title or body is edited. Grant only the `contents: read` permission.
 
-### 검사 로직은 `scripts/check-commits.sh`에 둔다
+### Put the check logic in `scripts/check-commits.sh`
 
-기준 커밋, 마지막 커밋, PR 제목을 환경 변수로 받아 `cog check <기준>..<마지막>`과 `cog verify --file -`를 실행한다. 하나가 실패해도 나머지를 마저 실행해 문제를 한 번에 보여 준다. PR 제목은 누구나 쓸 수 있는 입력이므로 워크플로의 `run`에 직접 끼워 넣지 않고 환경 변수와 표준 입력으로만 넘긴다. 체크아웃은 `fetch-depth: 0`으로 해서 기준 커밋까지 받는다.
+The script takes the base commit, the head commit, and the PR title as environment variables and runs `cog check <base>..<head>` and `cog verify --file -`. If one fails, it still runs the other, to show all problems at once. Anyone can write a PR title, so it is never inserted directly into `run` in the workflow and is passed only through an environment variable and standard input. Checkout uses `fetch-depth: 0` to fetch history back to the base commit.
 
-### 테스트 방법
+### Testing approach
 
-`tests/commits.rs`에 둔다.
+Tests go in `tests/commits.rs`.
 
-- 로컬과 전체 검사: 가짜 `cog`로 넘기는 범위와 제목, 실패 전달을 확인하고, 워크플로 파일의 실행 조건과 권한, `CLAUDE.md`와 스킬 파일을 확인한다.
-- 커밋 검사 작업: 실제 `cog`와 임시 Git 저장소로 스펙의 메시지 예시를 확인한다. `cog`가 필요하므로 `#[ignore]`로 표시하고 `commits` 작업에서 `cargo test --locked --test commits -- --ignored`로 실행한다.
+- Local and full check: use a fake `cog` to confirm the range and title that are passed and that failures are reported, and check the triggers and permissions in the workflow file, `CLAUDE.md`, and the skill files.
+- Commit check job: use the real `cog` and a temporary Git repository to check the message examples in the spec. These tests need `cog`, so they are marked `#[ignore]` and run in the `commits` job with `cargo test --locked --test commits -- --ignored`.
 
-GitHub에서만 확인할 수 있는 제목 수정과 규칙 세트는 실제 PR과 API 조회로 확인한다.
+Title edits and the ruleset, which can only be verified on GitHub, are confirmed with a real PR and API queries.
 
-### `main` 보호는 규칙 세트 하나로 한다
+### Protect `main` with a single ruleset
 
-- 대상은 기본 브랜치, 우회 목록은 비운다.
-- PR 필수, 필요한 승인 0명. 혼자 쓰는 저장소에서 승인을 요구하면 자기 PR을 병합할 수 없다.
-- 필수 검사는 GitHub Actions의 `check`와 `commits`다. PR이 최신 `main` 기준인지는 요구하지 않는다.
-- 병합 방식은 스쿼시와 리베이스만 허용한다. 병합 커밋의 기본 제목 `Merge pull request ...`는 형식에 맞지 않는다.
-- 강제 푸시와 삭제를 막는다.
+- The target is the default branch, and the bypass list is empty.
+- A PR is required, with 0 required approvals. If approval were required in a repository used by one person, they could not merge their own PRs.
+- The required checks are `check` and `commits` from GitHub Actions. A PR is not required to be up to date with the latest `main`.
+- Only squash and rebase merges are allowed. The default title of a merge commit, `Merge pull request ...`, does not follow the format.
+- Force pushes and deletion are blocked.
 
-메시지 형식을 GitHub가 직접 검사하는 메타데이터 규칙은 쓰지 않고 CI에 맡긴다.
+The metadata rules that let GitHub check the message format directly are not used. That is left to CI.
 
-### 스킬은 원본 그대로 복사한다
+### Copy the skill unchanged
 
-`skills/git-commit/SKILL.md`를 커밋 `a8940549dcf7258a2cdaa0b7fc9a9ac7fceec466`에서 가져와 `.claude/skills/git-commit/`에 두고, MIT 라이선스 파일을 함께 넣고 `skills-lock.json`에 출처를 적는다. 내용을 확인한 결과는 다음과 같다.
+Take `skills/git-commit/SKILL.md` from commit `a8940549dcf7258a2cdaa0b7fc9a9ac7fceec466`, put it in `.claude/skills/git-commit/`, include the MIT license file, and record the source in `skills-lock.json`. A review of its content found the following.
 
-- 사용자가 커밋을 요청할 때 쓰는 스킬이고, 요청 없이는 푸시하지 않는다. 메시지에 도구 이름이나 공동 작성자를 넣지 않는다.
-- 저장소 규칙이 스킬과 다르면 저장소 규칙을 따른다. 다만 규칙을 최근 커밋에서도 찾으므로, 예전 형식을 따라 하지 않도록 `CLAUDE.md`에 규칙을 분명히 적는다.
-- 영어 명령형으로 쓰라는 안내가 있어 한국어 설명을 허용한다고 `CLAUDE.md`에 적는다.
+- The skill is used when the user asks for a commit, and it does not push without a request. It does not put tool names or co-authors in the message.
+- If the repository's rules differ from the skill, the skill follows the repository's rules. However, it also looks for rules in recent commits, so the rules are stated clearly in `CLAUDE.md` to keep it from imitating the old format.
+- The skill says to write in the English imperative mood, so `CLAUDE.md` states that Korean descriptions are allowed.
 
 ## Risks / Trade-offs
 
-- [병합 화면에서 메시지를 직접 고치면 CI가 확인할 수 없다] → 병합할 때 기본 메시지를 그대로 쓴다.
-- [GitHub의 Revert 버튼이 만드는 `Revert "..."`와 `Update branch` 버튼의 병합 커밋은 실패한다] → `revert: 설명`으로 고치고, 브랜치는 리베이스로 갱신한다.
-- [직접 푸시를 막으면 모든 커밋이 GitHub 병합으로 `main`에 들어가고, 이때 계정의 공개 이메일이 작성자로 남을 수 있다] → 첫 병합 전에 GitHub의 이메일 비공개 설정을 켠다.
-- [CI나 GitHub 장애 때 급한 수정도 막힌다] → 관리자가 규칙 세트를 잠시 끈다.
+- [If someone edits the message on the merge screen, CI cannot check it] → Keep the default message when merging.
+- [`Revert "..."` from GitHub's Revert button and merge commits from the `Update branch` button fail] → Change the former to `revert: description`, and update branches by rebasing.
+- [With direct pushes blocked, every commit enters `main` through a GitHub merge, which may leave the account's public email address as the author] → Turn on GitHub's email privacy setting before the first merge.
+- [Urgent fixes are also blocked during a CI or GitHub outage] → An administrator temporarily turns off the ruleset.
 
 ## Migration Plan
 
-1. 허락을 받아 작업 브랜치를 푸시하고 PR을 연다. 이 PR부터 새 형식을 지킨다.
-2. 두 검사가 통과하면 규칙 세트를 켠다. 검사가 한 번도 실행되지 않은 상태에서 필수로 만들면 병합이 막힌다.
-3. 규칙을 조회해 확인하고 병합한다.
+1. With permission, push the working branch and open a PR. The new format applies from this PR on.
+2. Once both checks pass, enable the ruleset. Making the checks required before they have ever run would block merging.
+3. Query the rules to confirm them, then merge.
 
-되돌리려면 규칙 세트를 먼저 끄고 `commits.yml`을 삭제한다.
+To roll back, turn off the ruleset first and then delete `commits.yml`.

@@ -1,4 +1,4 @@
-//! CI가 실행하는 전체 검사와 GitHub Actions 설정을 확인한다.
+//! Checks the full check that CI runs and the GitHub Actions configuration.
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -15,21 +15,21 @@ const CHECKS: [&str; 5] = [
     "cargo test",
 ];
 
-/// 호출된 이름과 첫 인자를 출력하고, `FAIL`과 같으면 실패하는 가짜 명령.
+/// A fake command that prints its name and first argument, and fails if they equal `FAIL`.
 const STUB: &str = r#"#!/bin/bash
 call="${0##*/} $1"
 echo "$call"
 [ "$call" != "$FAIL" ]
 "#;
 
-/// 가짜 도구로 `check.sh`를 실행하고, 성공 여부와 호출된 검사를 돌려준다.
+/// Runs `check.sh` with fake tools and returns whether it passed and which checks were called.
 fn run_check(stubs: &Path, fail: &str) -> (bool, Vec<String>) {
     let path = format!("{}:{}", stubs.display(), std::env::var("PATH").unwrap());
     let output = Command::new(Path::new(ROOT).join("scripts/check.sh"))
         .env("PATH", path)
         .env("FAIL", fail)
         .output()
-        .expect("check.sh를 실행할 수 있어야 한다");
+        .expect("check.sh should be executable");
     let calls = String::from_utf8(output.stdout).unwrap();
     (
         output.status.success(),
@@ -53,7 +53,7 @@ fn full_check_runs_every_check_and_stops_on_failure() {
 
     for (index, check) in CHECKS.iter().enumerate() {
         let (passed, calls) = run_check(&stubs, check);
-        assert!(!passed, "{check} 실패가 전체 실패로 이어져야 한다");
+        assert!(!passed, "a failure of {check} should fail the full check");
         assert_eq!(calls, CHECKS[..=index]);
     }
 }
@@ -61,23 +61,26 @@ fn full_check_runs_every_check_and_stops_on_failure() {
 #[test]
 fn workflow_matches_spec() {
     let workflow = fs::read_to_string(Path::new(ROOT).join(".github/workflows/ci.yml"))
-        .expect("ci.yml을 읽을 수 있어야 한다");
+        .expect("ci.yml should be readable");
     let expected = [
         (
-            "실행 조건",
+            "triggers",
             "\non:\n  push:\n    branches: [main]\n  pull_request:\n",
         ),
-        ("읽기 권한", "\npermissions:\n  contents: read\n\n"),
-        ("전체 검사", "run: ./scripts/check.sh\n"),
+        ("read permission", "\npermissions:\n  contents: read\n\n"),
+        ("full check", "run: ./scripts/check.sh\n"),
         (
-            "버전 읽기",
+            "version lookup",
             r#"version="$(sed -n 's/^OPENSPEC_REQUIRED="\(.*\)"$/\1/p' init.sh)""#,
         ),
-        ("버전 지정", r#"OPENSPEC_VERSION="v$version" sh"#),
-        ("버전 비교", r#"[ "$installed" = "$version" ]"#),
+        ("version selection", r#"OPENSPEC_VERSION="v$version" sh"#),
+        ("version comparison", r#"[ "$installed" = "$version" ]"#),
     ];
     for (name, text) in expected {
-        assert!(workflow.contains(text), "{name}: ci.yml에 {text:?}가 없다");
+        assert!(
+            workflow.contains(text),
+            "{name}: {text:?} is missing from ci.yml"
+        );
     }
     assert_eq!(workflow.matches("permissions:").count(), 1);
     assert!(!workflow.contains("secrets."));
