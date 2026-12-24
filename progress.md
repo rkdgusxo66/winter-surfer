@@ -3,12 +3,11 @@
 ## 현재 상태 (Current State)
 
 - **Last Updated:** 2026-12-24
-- **진행 중인 기능:** `feat-002` (CI, OpenSpec 변경 `add-ci`)
-- **다음 할 일 (Next):** 사용자의 허락을 받아 작업 브랜치를 푸시하고 PR을 열어 CI 첫 실행을 확인한다. 통과하면 `add-ci`를 보관한다.
+- **진행 중인 기능:** 없음
+- **다음 할 일 (Next):** 사용자가 다음 기능을 정하기를 기다린다.
 
 ## 막힌 점과 위험 (Blockers / Risks)
 
-- CI의 OpenSpec 독립 실행 파일 설치는 아직 GitHub에서 실행해 보지 않았다.
 - 에이전트 구조와 사용할 모델이 정해지지 않았다.
 
 ## 결정 (Decisions)
@@ -23,4 +22,4 @@
 
 - OpenSpec 환경을 만들고 `harness-creator` 스킬로 하네스를 추가했다.
 - 임시로 잡았던 Python과 npm 구성을 Rust로 바꿨다.
-- CI를 `feat-002`로 등록하고 OpenSpec 변경 `add-ci`를 제안했다. 승인을 받아 구현했고 로컬 전체 검사를 통과했다.
+- CI를 `feat-002`로 등록하고 OpenSpec 변경 `add-ci`를 제안했다. 승인을 받아 구현했고, PR 1에서 CI가 통과한 것을 확인한 뒤 변경을 보관했다.
