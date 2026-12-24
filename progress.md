@@ -22,3 +22,4 @@
 
 - OpenSpec 환경을 만들고 `harness-creator` 스킬로 하네스를 추가했다.
 - 임시로 잡았던 Python과 npm 구성을 Rust로 바꿨다.
+- CI를 `feat-002`로 등록하고 OpenSpec 변경 `add-ci`를 제안했다. 승인을 받아 구현했고, PR 1에서 CI가 통과한 것을 확인한 뒤 변경을 보관했다.
