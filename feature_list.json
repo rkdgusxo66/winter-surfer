@@ -17,6 +17,15 @@
       "status": "done",
       "change": "add-ci",
       "evidence": "2026-12-24 ./scripts/check.sh 통과 (스펙 검증, cargo fmt, clippy, build, test 5개). PR 1의 CI 통과, OpenSpec 2.4.2 설치 확인: https://github.com/rkdgusxo66/winter-surfer/actions/runs/51541454458"
+    },
+    {
+      "id": "feat-003",
+      "name": "컨벤셔널 커밋 강제",
+      "description": "PR의 커밋 메시지와 제목이 Conventional Commits 형식이 아니면 CI가 실패하고, 검사를 통과한 PR만 main에 들어간다",
+      "dependencies": ["feat-002"],
+      "status": "in-progress",
+      "change": "enforce-conventional-commits",
+      "evidence": ""
     }
   ]
 }

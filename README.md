@@ -32,6 +32,19 @@ Each feature maps to one OpenSpec change. In Claude Code:
 
 Specs and agent instructions are written in Korean.
 
+## Commits and pull requests
+
+Nobody can push directly to `main`. Open a pull request, let CI pass, then squash or rebase it. No approval from another person is needed.
+
+CI checks that every commit message in the pull request, and the pull request title, follows [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```text
+feat: 터미널 채팅 추가
+fix(ci): 버전 비교 수정
+```
+
+The allowed types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Descriptions can be in Korean. Merge commits fail the check, so update a branch by rebasing it. In Claude Code, the `git-commit` skill can create the commits.
+
 ## Structure
 
 | Path | Purpose |
@@ -43,13 +56,15 @@ Specs and agent instructions are written in Korean.
 | `init.sh` | Tool check and all checks |
 | `scripts/check.sh` | Spec validation, rustfmt, clippy, build, and tests |
 | `.github/workflows/ci.yml` | CI that runs the full check on pushes to `main` and on pull requests |
+| `.github/workflows/commits.yml` | CI that checks the commit messages and title of a pull request |
+| `scripts/check-commits.sh` | The commit message and title check that CI runs |
 | `tests/harness.rs` | Fails when feature status and OpenSpec changes disagree |
 | `openspec/specs/` | Main specs for the current system |
 | `openspec/changes/` | Active and archived changes |
 | `openspec/config.yaml` | Spec language, writing rules, and harness update guidance |
-| `.claude/skills/` | OpenSpec skills (symlinks to `.agents/skills/`) and `harness-creator` |
+| `.claude/skills/` | OpenSpec skills (symlinks to `.agents/skills/`), `harness-creator`, and `git-commit` |
 | `src/`, `tests/` | Rust program and tests |
 
-`harness-creator` comes from [walkinglabs/learn-harness-engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT). Its source commit is recorded in `skills-lock.json`. Its scripts need Node.js, but nothing in the workflow above depends on them.
+`harness-creator` comes from [walkinglabs/learn-harness-engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT), and `git-commit` comes from [github/awesome-copilot](https://github.com/github/awesome-copilot) (MIT). Their source commits are recorded in `skills-lock.json`. The `harness-creator` scripts need Node.js, but nothing in the workflow above depends on them.
 
 To upgrade OpenSpec, run `openspec install` and `openspec update`, then change the version in `init.sh` and both READMEs.

@@ -20,6 +20,14 @@
 - **추측하지 않기**: 정해지지 않은 요구사항은 사용자에게 묻는다.
 - `README.md`(영어)와 `README.ko.md`(한국어)는 함께 고쳐 내용을 맞춘다.
 
+## 커밋과 PR
+
+- 커밋 메시지와 PR 제목은 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) 형식으로 쓴다: `feat: 설명`, `fix(ci): 설명`. 호환성을 깨면 콜론 앞에 `!`를 붙인다.
+- 타입은 `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`만 쓴다. 설명은 한국어로 써도 된다.
+- 이 규칙이 생기기 전의 커밋 메시지는 따라 하지 않는다.
+- `main`에는 직접 푸시할 수 없다. 작업 브랜치에서 PR을 열고, 검사를 통과하면 스쿼시나 리베이스로 병합한다.
+- PR 브랜치에 `main`을 병합하지 않고 리베이스한다. 병합 커밋은 검사에서 실패한다.
+
 ## 기능 하나의 흐름
 
 | 단계 | OpenSpec | `feature_list.json` |
@@ -43,6 +51,7 @@
 
 - `./init.sh`: 필요한 도구 확인과 전체 검사
 - `./scripts/check.sh`: 스펙 검증, rustfmt, clippy, 빌드, 테스트(하네스 상태 검사 포함)
+- `./scripts/check-commits.sh`: 커밋 메시지와 PR 제목 검사. CI가 PR에서 실행한다.
 
 ## 세션 종료 (End of Session)
 

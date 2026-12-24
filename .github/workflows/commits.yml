@@ -1,0 +1,44 @@
+name: 커밋 메시지
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited] # edited: PR 제목을 고쳤을 때
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  commits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # PR의 기준 커밋까지 받는다.
+
+      - name: cocogitto 설치
+        env:
+          VERSION: 7.0.0
+          SHA256: e03938ff2c4c86d71c00c0f3284dbbe95c5ca76fe34a51f33e945c23010d59bb
+        run: |
+          target=x86_64-unknown-linux-musl
+          archive="$RUNNER_TEMP/cocogitto.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/cocogitto/cocogitto/releases/download/$VERSION/cocogitto-$VERSION-$target.tar.gz"
+          echo "$SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" "$target/cog"
+          echo "$RUNNER_TEMP/$target" >> "$GITHUB_PATH"
+
+      - name: 커밋 메시지와 PR 제목 검사
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: ./scripts/check-commits.sh
+
+      - name: 검사 규칙 테스트
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --test commits -- --ignored
