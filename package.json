@@ -5,7 +5,9 @@
   "engines": { "node": ">=22.20.0" },
   "scripts": {
     "spec:validate": "openspec validate --all --strict",
-    "check": "npm run spec:validate && uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest"
+    "harness:check": "uv run python scripts/check_harness.py",
+    "harness:audit": "node .claude/skills/harness-creator/scripts/validate-harness.mjs --target .",
+    "check": "npm run spec:validate && npm run harness:check && uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest"
   },
   "devDependencies": { "@fission-ai/openspec": "2.4.2" }
 }

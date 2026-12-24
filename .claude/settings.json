@@ -1,5 +1,11 @@
 {
+  "attribution": { "commit": "" },
   "permissions": {
-    "allow": ["Bash(npx openspec:*)", "Bash(npm run check)"]
+    "allow": [
+      "Bash(./init.sh)",
+      "Bash(npm run check)",
+      "Bash(npm run harness:audit)",
+      "Bash(npx openspec:*)"
+    ]
   }
 }

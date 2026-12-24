@@ -1,0 +1,22 @@
+{
+  "features": [
+    {
+      "id": "feat-001",
+      "name": "SDD와 하네스 환경",
+      "description": "깨끗한 체크아웃에서 설치, 스펙 검증, 하네스 검사, 테스트를 실행할 수 있다",
+      "dependencies": [],
+      "status": "done",
+      "change": null,
+      "evidence": "2026-12-24 깨끗한 체크아웃에서 ./init.sh 통과 (pytest 13개, ruff, pyright, 스펙과 하네스 검사)"
+    },
+    {
+      "id": "feat-002",
+      "name": "첫 자기개선 기능 정의",
+      "description": "에이전트가 스스로 개선할 대상과 개선 여부를 판단할 기준을 사용자와 정하고, 첫 OpenSpec 변경으로 제안한다",
+      "dependencies": ["feat-001"],
+      "status": "not-started",
+      "change": null,
+      "evidence": ""
+    }
+  ]
+}

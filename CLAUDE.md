@@ -1,16 +1,52 @@
 # rsi-agent
 
-재귀적 자기개선 에이전트. OpenSpec으로 스펙 주도 개발(SDD)을 한다.
+재귀적 자기개선(RSI) 에이전트. OpenSpec이 **무엇을 어떻게 만들지**를, 하네스가 **어떤 순서로 만들고 언제 끝난 것으로 볼지**를 관리한다.
 
-## 규칙
+## 시작 절차 (Startup Workflow)
 
-- 동작을 바꾸는 코드는 `openspec/changes/`에 승인된 변경이 있을 때만 작성한다. 없으면 `/openspec-propose`부터 시작한다.
-- 제안을 만든 뒤에는 멈추고 사용자의 검토를 기다린다.
-- OpenSpec CLI는 이 저장소에 고정된 버전을 쓴다. 스킬 문서의 `openspec ...`은 `npx openspec ...`으로 실행한다.
-- 작업을 끝내기 전에 `npm run check`를 통과시킨다.
+코드를 쓰기 전에 순서대로 한다.
 
-## 명령
+1. `./init.sh`로 설치와 전체 검사를 실행한다. 실패하면 새 작업보다 먼저 고친다.
+2. `feature_list.json`에서 기능 목록과 상태를 확인한다.
+3. `progress.md`를 읽고, `session-handoff.md`에 내용이 있으면 이어서 읽는다.
+4. `git log --oneline -5`와 `npx openspec list`로 최근 작업과 진행 중인 변경을 확인한다.
 
-- 설치: `npm ci && uv sync`
-- 전체 검사: `npm run check` (스펙 검증, ruff, pyright, pytest)
-- 진행 중인 변경 목록: `npx openspec list`
+## 작업 규칙 (Working Rules)
+
+- **한 번에 기능 하나 (One feature at a time)**: `in-progress`는 하나만 둔다.
+- **스펙 먼저**: 동작을 바꾸는 코드는 사용자가 승인한 OpenSpec 변경이 있을 때만 쓴다. 제안을 만든 뒤에는 멈추고 검토를 기다린다.
+- **범위 지키기 (Stay in scope)**: 현재 기능의 OpenSpec 변경에 없는 일은 하지 않는다. 필요하면 새 기능으로 등록한다.
+- **추측하지 않기**: 정해지지 않은 요구사항은 사용자에게 묻는다.
+- OpenSpec 스킬 문서의 `openspec ...`은 이 저장소에 고정된 버전인 `npx openspec ...`으로 실행한다.
+
+## 기능 하나의 흐름
+
+| 단계 | OpenSpec | `feature_list.json` |
+| --- | --- | --- |
+| 1. 등록 | 필요하면 `/openspec-explore` | `not-started`로 추가 |
+| 2. 제안 | `/openspec-propose` | `change`에 변경 이름 기록 |
+| 3. 승인 | 사용자가 `openspec/changes/<이름>/` 검토 | 그대로 |
+| 4. 구현 | `/openspec-apply-change` | `in-progress` |
+| 5. 완료 | `/openspec-archive-change` | `done`, `evidence` 기록 |
+
+## 완료 기준 (Definition of Done)
+
+아래를 모두 만족할 때만 `done`으로 바꾼다.
+
+- [ ] 스펙의 모든 Scenario를 확인하는 테스트가 있다.
+- [ ] `npm run check`가 통과했다.
+- [ ] OpenSpec 변경을 보관했다.
+- [ ] 실행한 명령과 결과를 `evidence`에 적었다.
+
+## 검증 명령 (Verification Commands)
+
+- `./init.sh`: 설치부터 전체 검사까지
+- `npm run check`: 스펙 검증, 하네스 상태 검사, ruff, pyright, pytest
+- `npm run harness:audit`: 하네스 구성 점수
+
+## 세션 종료 (End of Session)
+
+1. `npm run check`를 통과시킨다. 통과하지 못하면 그 사실을 `progress.md`에 적는다.
+2. `feature_list.json`과 `progress.md`를 갱신한다.
+3. 기능을 끝내지 못했으면 `session-handoff.md`를 채운다. 끝냈으면 빈 양식으로 되돌린다.
+4. 다음 세션이 `./init.sh`로 바로 시작할 수 있는 깨끗한 상태(clean state)로 커밋한다.
