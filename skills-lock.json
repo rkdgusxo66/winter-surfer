@@ -1,5 +1,13 @@
 {
   "skills": {
+    "git-commit": {
+      "commit": "a8940549dcf7258a2cdaa0b7fc9a9ac7fceec466",
+      "computedHash": "90716f49501831c6c0679509b295495021eae83923d6a39035ce7c2d9cd2e8f2",
+      "installMode": "copy",
+      "skillPath": "skills/git-commit/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
     "harness-creator": {
       "commit": "fe2c4ebd2010aa877b504e141437729296c934e8",
       "computedHash": "d8a360dd66f7f1c345d093606839036e72325a3feef57a3e0f3260313ec864c3",

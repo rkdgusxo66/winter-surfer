@@ -3,8 +3,8 @@
 ## 현재 상태 (Current State)
 
 - **Last Updated:** 2026-12-24
-- **진행 중인 기능:** 없음
-- **다음 할 일 (Next):** 사용자가 다음 기능을 정하기를 기다린다.
+- **진행 중인 기능:** `feat-003` 컨벤셔널 커밋 강제
+- **다음 할 일 (Next):** `enforce-conventional-commits`의 작업 3.2부터 이어 간다. 푸시와 PR, `main` 규칙 세트가 남았다.
 
 ## 막힌 점과 위험 (Blockers / Risks)
 
@@ -23,3 +23,4 @@
 - OpenSpec 환경을 만들고 `harness-creator` 스킬로 하네스를 추가했다.
 - 임시로 잡았던 Python과 npm 구성을 Rust로 바꿨다.
 - CI를 `feat-002`로 등록하고 OpenSpec 변경 `add-ci`를 제안했다. 승인을 받아 구현했고, PR 1에서 CI가 통과한 것을 확인한 뒤 변경을 보관했다.
+- 컨벤셔널 커밋 강제를 `feat-003`으로 등록하고 OpenSpec 변경 `enforce-conventional-commits`를 제안했다. 승인을 받아 커밋 검사, 스킬, 문서를 구현했다.
