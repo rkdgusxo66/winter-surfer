@@ -1,5 +1,7 @@
 # rsi-agent
 
+English | [한국어](README.ko.md)
+
 An agent project whose long-term goal is recursive self-improvement (RSI). It is built up from the basics, one feature at a time. Each feature is agreed as a spec with [OpenSpec](https://github.com/Fission-AI/OpenSpec) before it is implemented. There are no agent features yet.
 
 ## Setup
