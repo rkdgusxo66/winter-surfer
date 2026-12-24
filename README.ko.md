@@ -18,7 +18,7 @@ curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
 ./init.sh
 ```
 
-필요한 도구가 있는지 확인하고 전체 검사를 실행합니다. 검사만 다시 하려면 `./scripts/check.sh`를 씁니다.
+필요한 도구가 있는지 확인하고 전체 검사를 실행합니다. 검사만 다시 하려면 `./scripts/check.sh`를 씁니다. `main`에 푸시하거나 PR을 올리면 GitHub Actions가 같은 `./scripts/check.sh`를 실행합니다.
 
 ## 개발 흐름
 
@@ -41,7 +41,8 @@ curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
 | `progress.md` | 현재 상태, 결정, 위험, 세션 기록 |
 | `session-handoff.md` | 기능 도중에 멈출 때 쓰는 인계 양식 |
 | `init.sh` | 도구 확인과 전체 검사 |
-| `scripts/check.sh` | 스펙 검증, rustfmt, clippy, 테스트 |
+| `scripts/check.sh` | 스펙 검증, rustfmt, clippy, 빌드, 테스트 |
+| `.github/workflows/ci.yml` | `main` 푸시와 PR에서 전체 검사를 실행하는 CI |
 | `tests/harness.rs` | 기능 상태와 OpenSpec 변경이 어긋나면 실패시키는 검사 |
 | `openspec/specs/` | 현재 시스템의 기준 스펙 |
 | `openspec/changes/` | 진행 중인 변경과 보관된 변경 |

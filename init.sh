@@ -20,7 +20,7 @@ if [ "$installed" != "$OPENSPEC_REQUIRED" ]; then
   echo "주의: OpenSpec $installed 이(가) 설치되어 있습니다. 이 저장소는 $OPENSPEC_REQUIRED 기준입니다." >&2
 fi
 
-echo "=== 전체 검사 (spec, format, lint, test) ==="
+echo "=== 전체 검사 (spec, format, lint, build, test) ==="
 ./scripts/check.sh
 
 echo "=== 준비 완료 ==="

@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # 파이프 중간의 실패도 잡도록 pipefail을 켠다.
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rust 준비
+        run: rustup toolchain install
+
+      - name: OpenSpec 설치
+        run: |
+          version="$(sed -n 's/^OPENSPEC_REQUIRED="\(.*\)"$/\1/p' init.sh)"
+          curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION="v$version" sh
+          installed="$("$HOME/.local/bin/openspec" --version)"
+          echo "OpenSpec $installed (init.sh: $version)"
+          [ "$installed" = "$version" ]
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: 전체 검사
+        run: ./scripts/check.sh

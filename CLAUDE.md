@@ -42,7 +42,7 @@
 ## 검증 명령 (Verification Commands)
 
 - `./init.sh`: 필요한 도구 확인과 전체 검사
-- `./scripts/check.sh`: 스펙 검증, rustfmt, clippy, 테스트(하네스 상태 검사 포함)
+- `./scripts/check.sh`: 스펙 검증, rustfmt, clippy, 빌드, 테스트(하네스 상태 검사 포함)
 
 ## 세션 종료 (End of Session)
 

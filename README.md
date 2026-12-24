@@ -18,7 +18,7 @@ Then run:
 ./init.sh
 ```
 
-This confirms that the required tools are installed and runs every check. To run only the checks again, use `./scripts/check.sh`.
+This confirms that the required tools are installed and runs every check. To run only the checks again, use `./scripts/check.sh`. GitHub Actions runs the same `./scripts/check.sh` on every push to `main` and on every pull request.
 
 ## Workflow
 
@@ -41,7 +41,8 @@ Specs and agent instructions are written in Korean.
 | `progress.md` | Current state, decisions, risks, and session log |
 | `session-handoff.md` | Handoff form for stopping partway through a feature |
 | `init.sh` | Tool check and all checks |
-| `scripts/check.sh` | Spec validation, rustfmt, clippy, and tests |
+| `scripts/check.sh` | Spec validation, rustfmt, clippy, build, and tests |
+| `.github/workflows/ci.yml` | CI that runs the full check on pushes to `main` and on pull requests |
 | `tests/harness.rs` | Fails when feature status and OpenSpec changes disagree |
 | `openspec/specs/` | Main specs for the current system |
 | `openspec/changes/` | Active and archived changes |
