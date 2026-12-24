@@ -1,0 +1,11 @@
+{
+  "name": "rsi-agent-tooling",
+  "private": true,
+  "description": "OpenSpec CLI 버전을 고정하기 위한 개발 도구 패키지",
+  "engines": { "node": ">=22.20.0" },
+  "scripts": {
+    "spec:validate": "openspec validate --all --strict",
+    "check": "npm run spec:validate && uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest"
+  },
+  "devDependencies": { "@fission-ai/openspec": "2.4.2" }
+}
