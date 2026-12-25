@@ -1,5 +1,3 @@
-//! Checks that `feature_list.json` follows the harness rules and matches the OpenSpec state.
-
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
@@ -94,6 +92,10 @@ fn directories(path: &Path) -> BTreeSet<String> {
         .collect()
 }
 
+fn change_name_after_date(archived: &str) -> Option<String> {
+    archived.splitn(4, '-').nth(3).map(String::from)
+}
+
 #[test]
 fn repository_state_follows_harness_rules() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -104,17 +106,15 @@ fn repository_state_follows_harness_rules() {
     let changes = root.join("openspec/changes");
     let mut active = directories(&changes);
     active.remove("archive");
-    // Archived changes are named `YYYY-MM-DD-<change-name>`.
     let archived = directories(&changes.join("archive"))
         .iter()
-        .filter_map(|name| name.splitn(4, '-').nth(3).map(String::from))
+        .filter_map(|name| change_name_after_date(name))
         .collect();
 
     let problems = find_problems(&list, &active, &archived);
     assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
-/// Assumes a repository with the active change `active` and the archived change `old`.
 fn problems_for(features: Value) -> Vec<String> {
     find_problems(
         &json!({ "features": features }),
