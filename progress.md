@@ -2,7 +2,7 @@
 
 ## Current State
 
-- **Last Updated:** 2026-12-24
+- **Last Updated:** 2026-12-25
 - **Feature in progress:** none. `feat-003` is `blocked`.
 - **Next:** Once the user enables the `main` ruleset, resume `feat-003` at task 3.2 of `enforce-conventional-commits`.
 
@@ -18,6 +18,10 @@
 - One feature maps to one OpenSpec change. Detailed tasks are written only in OpenSpec's `tasks.md` and are not repeated in `feature_list.json`.
 
 ## Session Log
+
+### 2026-12-25
+
+- Registered the comment ban as `feat-005` and proposed the OpenSpec change `forbid-comments`. After approval, added the check in `tests/comments.rs`, removed the existing comments from the Rust code, documented the rule, and archived the change.
 
 ### 2026-12-24
 

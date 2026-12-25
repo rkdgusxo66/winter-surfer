@@ -1,7 +1,3 @@
-//! Checks the commit message check and the documentation of the commit rules.
-//!
-//! Tests that need the real `cog` are marked `#[ignore]` and run in the `commits` CI job.
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -13,7 +9,6 @@ const TYPES: [&str; 11] = [
     "feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert",
 ];
 
-/// A fake `cog` that prints its arguments and standard input, and fails if the first argument equals `FAIL`.
 const STUB: &str = r#"#!/bin/bash
 echo "cog $*"
 [ "$1" != verify ] || cat
@@ -25,7 +20,6 @@ fn read(path: &str) -> String {
         .unwrap_or_else(|error| panic!("{path} should be readable: {error}"))
 }
 
-/// Creates an empty temporary directory.
 fn temp_dir(name: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
     let _ = fs::remove_dir_all(&dir);
@@ -33,7 +27,6 @@ fn temp_dir(name: &str) -> PathBuf {
     dir
 }
 
-/// Runs the check script with the fake `cog` first in `PATH`.
 fn run_stubbed(dir: &Path, fail: &str, title: &str) -> (bool, String) {
     let stub = dir.join("cog");
     fs::write(&stub, STUB).unwrap();
@@ -60,7 +53,6 @@ fn script_checks_commits_and_title() {
     for (fail, expected) in [("", true), ("check", false), ("verify", false)] {
         let (passed, output) = run_stubbed(&dir, fail, "feat: title");
         assert_eq!(passed, expected, "failed command: {fail:?}");
-        // Both commands run even if one fails.
         assert!(output.contains("cog check base..head\n"), "{output}");
         assert!(
             output.contains("cog verify --file -\nfeat: title\n"),
@@ -138,11 +130,9 @@ fn commit_rules_are_documented() {
     assert!(read("skills-lock.json").contains("\"github/awesome-copilot\""));
 }
 
-/// A temporary Git repository that holds the commits to check.
 struct Repo(PathBuf);
 
 impl Repo {
-    /// Creates a repository with two old commits that do not follow the format.
     fn new(name: &str) -> Self {
         let repo = Self(temp_dir(name));
         repo.git(&["init", "--quiet", "--initial-branch=main"]);
@@ -168,7 +158,6 @@ impl Repo {
         self.git(&["rev-parse", "HEAD"])
     }
 
-    /// Uses the real `cog` to check the title and the commits after `base` up to HEAD.
     fn check(&self, base: &str, title: &str) -> (bool, String) {
         let output = Command::new(Path::new(ROOT).join("scripts/check-commits.sh"))
             .current_dir(&self.0)
@@ -202,7 +191,6 @@ fn message_format_follows_spec() {
     cases.extend(TYPES.map(|kind| (format!("{kind}: description"), true)));
 
     for (message, expected) in cases {
-        // Check the same message once as the PR title and once as a commit.
         repo.git(&["reset", "--quiet", "--hard", &base]);
         repo.commit("chore: valid commit");
         let (passed, output) = repo.check(&base, &message);

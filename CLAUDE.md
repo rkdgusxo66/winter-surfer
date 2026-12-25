@@ -18,7 +18,8 @@ Before writing code, follow these steps in order.
 - **Stay in scope**: Do not do work that is not in the current feature's OpenSpec change. If something seems necessary, tell the user.
 - **The user decides the features**: Do not add features that were not requested to `feature_list.json`. Self-improvement is the final goal, and features are built one at a time, starting with the basics.
 - **Do not guess**: Ask the user about requirements that have not been decided.
-- **Write in English**: Write new documents, specs, code comments, commit messages, and PRs in the repository in English. Only `README.ko.md` is written in Korean. This does not apply to the language used in conversation with the user.
+- **No comments in Rust code**: Do not write comments in `.rs` files, including doc comments. Explain with names, tests, and documents. `./scripts/check.sh` fails if it finds a comment.
+- **Write in English**: Write new documents, specs, comments in scripts and configuration files, commit messages, and PRs in the repository in English. Only `README.ko.md` is written in Korean. This does not apply to the language used in conversation with the user.
 - Update `README.md` (English) and `README.ko.md` (Korean) together so that their content matches.
 
 ## Commits and PRs

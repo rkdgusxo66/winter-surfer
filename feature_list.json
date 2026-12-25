@@ -35,6 +35,15 @@
       "status": "done",
       "change": "translate-repository-to-english",
       "evidence": "2026-12-24 ./scripts/check.sh passed (spec validation, cargo fmt, clippy, build, 9 tests). The 3 tests that need cog passed with cargo test --locked --test commits -- --ignored. A search for Korean characters found only README.ko.md"
+    },
+    {
+      "id": "feat-005",
+      "name": "Comment ban",
+      "description": "CI fails if the repository's own Rust code contains a comment",
+      "dependencies": ["feat-002"],
+      "status": "done",
+      "change": "forbid-comments",
+      "evidence": "2026-12-25 ./scripts/check.sh passed (spec validation, cargo fmt, clippy, build, 14 tests). The 3 tests that need cog passed with cargo test --locked --test commits -- --ignored. With a comment added to src/main.rs, ./scripts/check.sh failed and reported src/main.rs:2"
     }
   ]
 }

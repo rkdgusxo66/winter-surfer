@@ -1,5 +1,3 @@
-//! Checks the full check that CI runs and the GitHub Actions configuration.
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -15,14 +13,12 @@ const CHECKS: [&str; 5] = [
     "cargo test",
 ];
 
-/// A fake command that prints its name and first argument, and fails if they equal `FAIL`.
 const STUB: &str = r#"#!/bin/bash
 call="${0##*/} $1"
 echo "$call"
 [ "$call" != "$FAIL" ]
 "#;
 
-/// Runs `check.sh` with fake tools and returns whether it passed and which checks were called.
 fn run_check(stubs: &Path, fail: &str) -> (bool, Vec<String>) {
     let path = format!("{}:{}", stubs.display(), std::env::var("PATH").unwrap());
     let output = Command::new(Path::new(ROOT).join("scripts/check.sh"))
