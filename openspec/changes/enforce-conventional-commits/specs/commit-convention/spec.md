@@ -64,7 +64,7 @@ CI SHALL check the PR title against the same format as commit messages when a PR
 - **THEN** the command inside the title is not executed
 
 ### Requirement: Document the commit rules in the repository
-The repository SHALL document the commit message format and the allowed types in `CLAUDE.md` and both READMEs, and provide a skill for creating commits together with its source and license.
+The repository SHALL document the commit message format and the allowed types in `CLAUDE.md`, and provide a skill for creating commits together with its source and license.
 
 #### Scenario: Commit in a new session
 - **WHEN** a new Claude Code session opens the repository
