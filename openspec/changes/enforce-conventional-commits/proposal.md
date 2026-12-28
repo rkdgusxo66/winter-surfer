@@ -10,7 +10,7 @@ There is no set format for commit messages, so it is hard to tell from the histo
 - The format is `feat: description` or `fix(ci): description`. Descriptions may be written in Korean. Commits already in `main` are not checked.
 - **BREAKING** Nobody can push directly to `main`. Even small fixes must go through a PR and pass CI before they are merged. Administrators are no exception. Approval from another person is not required.
 - Add the `git-commit` skill ([github/awesome-copilot](https://github.com/github/awesome-copilot/tree/main/skills/git-commit), MIT), used for creating commits, to the repository.
-- Document the commit rules and the PR workflow in `CLAUDE.md` and both READMEs.
+- Document the commit rules and the PR workflow in `CLAUDE.md`.
 
 Out of scope for this change:
 
@@ -33,7 +33,7 @@ None. The full check in the existing `continuous-integration` stays as it is.
 ## Impact
 
 - New files: `.github/workflows/commits.yml`, `scripts/check-commits.sh`, `tests/commits.rs`, `.claude/skills/git-commit/`
-- Modified: `skills-lock.json`, `CLAUDE.md`, `README.md`, `README.ko.md`
+- Modified: `skills-lock.json`, `CLAUDE.md`
 - GitHub repository settings: a ruleset for `main` is added
 - External dependency: `cocogitto`, a Rust tool used only in CI. It does not need to be installed locally.
 - The behavior and dependencies of the Rust program do not change.

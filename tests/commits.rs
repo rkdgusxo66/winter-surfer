@@ -114,16 +114,14 @@ fn workflow_matches_spec() {
 
 #[test]
 fn commit_rules_are_documented() {
-    for path in ["CLAUDE.md", "README.md", "README.ko.md"] {
-        let document = read(path);
-        assert!(document.contains("Conventional Commits"), "{path}");
-        assert!(
-            document.contains("fix(ci): "),
-            "{path}: the format example is missing"
-        );
-        for kind in TYPES {
-            assert!(document.contains(&format!("`{kind}`")), "{path}: {kind}");
-        }
+    let document = read("CLAUDE.md");
+    assert!(document.contains("Conventional Commits"));
+    assert!(
+        document.contains("fix(ci): "),
+        "the format example is missing"
+    );
+    for kind in TYPES {
+        assert!(document.contains(&format!("`{kind}`")), "{kind}");
     }
     assert!(read(".claude/skills/git-commit/SKILL.md").contains("\nname: git-commit\n"));
     assert!(read(".claude/skills/git-commit/LICENSE").contains("MIT License"));

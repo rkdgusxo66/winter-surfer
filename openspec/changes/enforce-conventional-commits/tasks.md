@@ -9,7 +9,7 @@
 ## 2. Skill and documentation
 
 - [x] 2.1 Add the `git-commit` skill and its license, record the source in `skills-lock.json`, and compare the content with the original to confirm that they are the same
-- [x] 2.2 Document the commit format, types, PR workflow, and skill source in `CLAUDE.md` and both READMEs, and confirm in `tests/commits.rs` that the format and the 11 types are in all three documents and that the skill files exist
+- [x] 2.2 Document the commit format, types, and PR workflow in `CLAUDE.md`, and confirm in `tests/commits.rs` that the format and the 11 types are in `CLAUDE.md` and that the skill files exist
 
 ## 3. Integration checks
 
