@@ -114,7 +114,7 @@ fn workflow_matches_spec() {
 
 #[test]
 fn commit_rules_are_documented() {
-    let document = read("CLAUDE.md");
+    let document = read("AGENTS.md");
     assert!(document.contains("Conventional Commits"));
     assert!(
         document.contains("fix(ci): "),
@@ -123,8 +123,8 @@ fn commit_rules_are_documented() {
     for kind in TYPES {
         assert!(document.contains(&format!("`{kind}`")), "{kind}");
     }
-    assert!(read(".claude/skills/git-commit/SKILL.md").contains("\nname: git-commit\n"));
-    assert!(read(".claude/skills/git-commit/LICENSE").contains("MIT License"));
+    assert!(read(".agents/skills/git-commit/SKILL.md").contains("\nname: git-commit\n"));
+    assert!(read(".agents/skills/git-commit/LICENSE").contains("MIT License"));
     assert!(read("skills-lock.json").contains("\"github/awesome-copilot\""));
 }
 

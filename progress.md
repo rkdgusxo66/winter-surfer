@@ -2,7 +2,7 @@
 
 ## Current State
 
-- **Last Updated:** 2026-12-25
+- **Last Updated:** 2026-12-30
 - **Feature in progress:** none. `feat-003` is `blocked`.
 - **Next:** Once the user enables the `main` ruleset, resume `feat-003` at task 3.2 of `enforce-conventional-commits`.
 
@@ -15,9 +15,14 @@
 
 - The implementation language is Rust. npm and Python are not used, and OpenSpec runs as a standalone executable that does not need Node.js.
 - Self-improvement is the final goal. Basic features are built step by step, and the user adds features one at a time.
+- Rules live only in `AGENTS.md` and skills only in `.agents/skills/`. `CLAUDE.md` imports the rules, and `.claude/skills/` links to the skills.
 - One feature maps to one OpenSpec change. Detailed tasks are written only in OpenSpec's `tasks.md` and are not repeated in `feature_list.json`.
 
 ## Session Log
+
+### 2026-12-30
+
+- Registered the harness for any coding agent as `feat-006` and proposed the OpenSpec change `support-multiple-agents`. After approval, moved the rules to `AGENTS.md` and all skills to `.agents/skills/`, added the layout check in `tests/agents.rs`, and archived the change.
 
 ### 2026-12-25
 

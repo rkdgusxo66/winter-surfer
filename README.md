@@ -22,12 +22,12 @@ This confirms that the required tools are installed and runs every check. To run
 
 ## Workflow
 
-Each feature maps to one OpenSpec change. In Claude Code:
+Each feature maps to one OpenSpec change. The steps below use skills from `.agents/skills/`. Ask your coding agent to use each one by name:
 
-1. Pick the next feature in `feature_list.json`. To think an idea through first, use `/openspec-explore`.
-2. Run `/openspec-propose <what to build>` to create the proposal, specs, design, and task list.
+1. Pick the next feature in `feature_list.json`. To think an idea through first, use `openspec-explore`.
+2. Use `openspec-propose` and say what to build. It creates the proposal, specs, design, and task list.
 3. Review and approve `openspec/changes/<change-name>/`.
-4. Run `/openspec-apply-change` to implement the task list.
-5. Run `/openspec-archive-change` to archive the change and update the main specs. Then mark the feature `done` and record the evidence.
+4. Use `openspec-apply-change` to implement the task list.
+5. Use `openspec-archive-change` to archive the change and update the main specs. Then mark the feature `done` and record the evidence.
 
 New documents, specs, code comments, commit messages, and pull requests are written in English.

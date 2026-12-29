@@ -22,12 +22,12 @@ curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
 
 ## 개발 흐름
 
-기능 하나를 OpenSpec 변경 하나로 만듭니다. Claude Code에서 아래 순서로 진행합니다.
+기능 하나를 OpenSpec 변경 하나로 만듭니다. 아래 순서에 나오는 `.agents/skills/`의 스킬은 코딩 에이전트에게 이름으로 요청합니다.
 
-1. `feature_list.json`에서 다음 기능을 고릅니다. 아이디어를 먼저 정리하려면 `/openspec-explore`를 씁니다.
-2. `/openspec-propose <만들 것>`: 제안, 스펙, 설계, 작업 목록을 만듭니다.
+1. `feature_list.json`에서 다음 기능을 고릅니다. 아이디어를 먼저 정리하려면 `openspec-explore`를 씁니다.
+2. `openspec-propose`에 만들 것을 설명합니다. 제안, 스펙, 설계, 작업 목록을 만듭니다.
 3. `openspec/changes/<변경 이름>/`을 검토하고 승인합니다.
-4. `/openspec-apply-change`: 작업 목록대로 구현합니다.
-5. `/openspec-archive-change`: 변경을 보관하고 기준 스펙에 반영한 뒤, 기능을 `done`으로 바꾸고 증거를 남깁니다.
+4. `openspec-apply-change`로 작업 목록대로 구현합니다.
+5. `openspec-archive-change`로 변경을 보관하고 기준 스펙에 반영한 뒤, 기능을 `done`으로 바꾸고 증거를 남깁니다.
 
 새로 쓰는 문서, 스펙, 코드 주석, 커밋 메시지, PR은 영어로 작성합니다.

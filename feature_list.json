@@ -44,6 +44,15 @@
       "status": "done",
       "change": "forbid-comments",
       "evidence": "2026-12-25 ./scripts/check.sh passed (spec validation, cargo fmt, clippy, build, 14 tests). The 3 tests that need cog passed with cargo test --locked --test commits -- --ignored. With a comment added to src/main.rs, ./scripts/check.sh failed and reported src/main.rs:2"
+    },
+    {
+      "id": "feat-006",
+      "name": "Harness for any coding agent",
+      "description": "Coding agents that read AGENTS.md and .agents/skills, such as Codex, work with the same rules and skills as Claude Code",
+      "dependencies": ["feat-001"],
+      "status": "done",
+      "change": "support-multiple-agents",
+      "evidence": "2026-12-30 ./scripts/check.sh passed (spec validation, cargo fmt, clippy, build, 20 tests). codex debug prompt-input (Codex 0.180.0) included the rules and all 9 skills. Claude Code 2.1.358 loaded AGENTS.md through CLAUDE.md and listed all 9 skills"
     }
   ]
 }

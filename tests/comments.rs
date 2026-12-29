@@ -140,6 +140,6 @@ fn repository_has_no_comments() {
 
 #[test]
 fn comment_rule_is_documented() {
-    let rules = fs::read_to_string(Path::new(ROOT).join("CLAUDE.md")).unwrap();
+    let rules = fs::read_to_string(Path::new(ROOT).join("AGENTS.md")).unwrap();
     assert!(rules.contains("**No comments in Rust code**"));
 }
